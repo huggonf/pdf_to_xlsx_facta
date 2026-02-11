@@ -104,7 +104,7 @@ if uploaded_file:
         if all_data and colunas:
             df = pd.DataFrame(all_data, columns=colunas)
             
-            # Tratamento da coluna Valor
+            # Tratamento da coluna Valor (o que já tínhamos)
             if 'Valor' in df.columns:
                 df['Valor'] = (df['Valor'].astype(str)
                                .str.replace('.', '', regex=False)
@@ -112,10 +112,15 @@ if uploaded_file:
                                .str.strip())
                 df['Valor'] = pd.to_numeric(df['Valor'], errors='coerce')
             
-            for col in df.columns:
-                if col != 'Valor':
-                    df[col] = df[col].astype(str).replace('None', '')
+            # NOVO: Tratamento da coluna Data Cadastro
+            if 'Data Cadastro' in df.columns:
+                df['Data Cadastro'] = pd.to_datetime(df['Data Cadastro'], format='%m/%d/%Y', errors='coerce').dt.strftime('%d/%m/%Y')
 
+            # Garante que o restante seja texto
+            for col in df.columns:
+                if col not in ['Valor', 'Data Cadastro']:
+                    df[col] = df[col].astype(str).replace('None', '')
+                    
             st.session_state.df_pronto = df
             st.session_state.tempo_gasto = end_time - start_time
             st.session_state.excel_bytes = converter_para_excel(df)
@@ -140,5 +145,6 @@ if uploaded_file:
     else:
         if uploaded_file:
             st.warning("Nenhuma tabela válida foi encontrada no PDF.")
+
 
 st.markdown("by Hugo Fonseca")
